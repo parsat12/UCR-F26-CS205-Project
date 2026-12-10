@@ -13,6 +13,7 @@ node_modules
 !.env.example
 test-results
 playwright-report
+server/data/
 dist
 dist-ssr
 *.local

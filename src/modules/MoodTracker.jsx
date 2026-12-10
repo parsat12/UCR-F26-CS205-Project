@@ -17,7 +17,7 @@ function MoodTracker() {
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!selectedMood) return
 
     const now = new Date()
@@ -32,7 +32,7 @@ function MoodTracker() {
     }
 
     try {
-      addMoodEntry(newEntry)
+      await addMoodEntry(newEntry)
       setSelectedMood(null)
       setNote('')
       setError('')
@@ -130,9 +130,9 @@ function MoodTracker() {
                   {entry.note && <p className="whitespace-pre-wrap break-words text-sm mt-2">{entry.note}</p>}
                 </div>
                 <button
-                  onClick={() => {
+                  onClick={async () => {
                     if (window.confirm('Delete this mood entry?')) {
-                      try { deleteMoodEntry(entry.id); setMessage('Mood deleted.') }
+                      try { await deleteMoodEntry(entry.id); setMessage('Mood deleted.') }
                       catch (err) { setError(err.message) }
                     }
                   }}
@@ -150,4 +150,3 @@ function MoodTracker() {
 }
 
 export default MoodTracker
-

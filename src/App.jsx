@@ -7,10 +7,11 @@ import DailyGraph from './components/DailyGraph'
 import WeeklyGraph from './components/WeeklyGraph'
 import HistoryView from './components/HistoryView'
 import FileManager from './components/FileManager'
+import AuthGate from './components/AuthGate'
 
 function Workspace() {
   const [activeTab, setActiveTab] = useState('Dashboard')
-  const { storageError } = useHealthData()
+  const { storageError, user } = useHealthData()
   return <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
     <a href="#main" className="sr-only focus:not-sr-only">Skip to main content</a>
     <div className="container mx-auto px-4 py-8 max-w-7xl">
@@ -30,11 +31,11 @@ function Workspace() {
         {activeTab === 'History' && <HistoryView />}
         {activeTab === 'Data Management' && <FileManager />}
       </main>
-      <footer className="mt-8 text-sm text-gray-600">Stored locally in this browser. Back up your data from Data Management.</footer>
+      <footer className="mt-8 text-sm text-gray-600">{user ? 'Saved to your account on this server.' : 'Stored locally in this browser.'} Back up your data from Data Management.</footer>
     </div>
   </div>
 }
 
 export default function App() {
-  return <HealthDataProvider><Workspace /></HealthDataProvider>
+  return <AuthGate>{user => <HealthDataProvider key={user?.id || 'guest'} user={user}><Workspace /></HealthDataProvider>}</AuthGate>
 }

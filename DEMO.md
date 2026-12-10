@@ -2,7 +2,7 @@
 
 ## Before presenting
 
-Use Node 20.19+ or 22.12+ (Node 24 was used for verification), then run:
+Use Node 24 or higher, then run:
 
 ```sh
 npm ci
@@ -14,7 +14,7 @@ npm run dev
 
 The browser tests use locally installed Microsoft Edge in headless mode, with desktop and mobile-sized viewports. They are not native mobile apps. If Edge is unavailable, install Playwright Chromium with `npx playwright install chromium` and remove the two `channel: 'msedge'` settings in `playwright.config.js`.
 
-Open http://localhost:5173. Use a separate browser profile for the demo so your personal logs are not replaced. The example-data.json file is the original mood-only backup and demonstrates backward compatibility. For current charts and goals, enter today's data live.
+Open http://localhost:5173. Create a demo account with a password of at least 12 characters, or select Continue as guest for browser-only data. Use a separate demo account so your personal logs are not replaced. The example-data.json file is the original mood-only backup and demonstrates backward compatibility. For current charts and goals, enter today's data live.
 
 ## Five-minute presentation script
 
@@ -83,3 +83,19 @@ to daily mood averages; open View matched days to inspect its inputs. At least t
 matched days with variation in both values are needed for Pearson correlation.
 Explain that correlation describes association, not causation. The existing streak,
 water goal, summary cards and daily table remain available.
+
+## Authentication demo extension
+
+Create an account and save a mood plus a sleep/water/exercise entry. Refresh to show
+that the signed-in session and account data persist. Log out and show that the app
+returns to the login screen. Enter a wrong password to demonstrate the generic
+login error, then sign in correctly. Explain that guest logs and each account have
+separate storage, and Data Management can explicitly copy guest logs into an account.
+Passwords are salted hashes and sessions are server-verified cookies; user IDs from
+the browser do not grant access to another account. Account signup does not verify
+email ownership, and password recovery is not included in this local project.
+
+Authentication verification: 10 Node tests passed, including the existing data and
+analytics tests. The full 16-case desktop/mobile browser suite passed. Tests use an
+isolated server on port 5174 and an in-memory database. No real account database is
+used by browser tests.

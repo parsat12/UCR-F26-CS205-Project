@@ -4,8 +4,9 @@
 
 This submission adds sleep logging, water intake with a daily goal, exercise logging,
 mood journal notes, date-range statistics, and mood logging streaks. New tracker
-entries can be edited and deleted. All data is persisted locally and included in
-validated JSON backups; original mood-only backups still import.
+entries can be edited and deleted. Email/password accounts save data to a local
+SQLite backend; guest mode retains browser storage. Both support validated JSON
+backups, including the original mood-only format.
 
 - [AI usage summary](AI_USAGE.md)
 - [Presentation script, rubric evidence, and submission checklist](DEMO.md)
@@ -13,9 +14,43 @@ validated JSON backups; original mood-only backups still import.
 - Browser tests use installed Microsoft Edge; see DEMO.md for Chromium setup.
 - No bonus deployment or native mobile apps are included.
 
-The build tool was updated to address dependency security advisories. Its Node
-requirement follows the [official Vite guide](https://vite.dev/guide/); form inputs
+The build tool was updated to address dependency security advisories. Node 24+
+is required for the backend's built-in SQLite API; form inputs
 follow the [React input documentation](https://react.dev/reference/react-dom/components/input).
+
+### Account setup and local operation
+
+Run `npm ci`, then `npm run dev` and open http://localhost:5173. This single command
+runs the frontend and account API. Select **Create a new account**, enter an email
+and a 12–128 character password, then sign in. Log out from the top bar. Sessions
+last seven days. Email addresses are normalized to lowercase.
+
+Existing logs are available through **Continue as guest**. To move them into an
+account, sign in and use **Data Management → Copy guest data into account**. This
+requires confirmation, replaces the account's current data, and leaves the guest
+copy intact. Account data is never automatically taken from a shared browser.
+
+Accounts and tracker data are stored in `server/data/wellness.sqlite` (ignored by
+Git). Keep that directory to retain accounts across server restarts. Back up the
+directory with the server stopped; use JSON export for individual tracker backups.
+`npm run build` followed by `npm start` serves the built app and API together at
+http://localhost:3000. `npm run preview` previews static files only and does not
+provide authentication.
+
+Passwords use salted scrypt hashes; sessions use random tokens stored as hashes in
+SQLite and an HttpOnly, SameSite cookie. API writes check origins and a custom
+request header, use prepared SQL statements, validate data, and reject stale account
+versions. Login/signup attempts are limited to 30 per 15 minutes per client address.
+Implementation references: [Node crypto](https://nodejs.org/api/crypto.html),
+[Node SQLite](https://nodejs.org/api/sqlite.html), and
+[OWASP session guidance](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html).
+
+This is a local project backend, not a hosted service. Email verification, password
+recovery, OAuth and MFA are not included. Choose a password you can retain; there
+is no email reset flow. The database and exported tracker files are not encrypted.
+For a separately arranged HTTPS deployment, set `NODE_ENV=production` to enable
+Secure cookies and set `APP_ORIGIN` to the exact HTTPS origin; the server binds to
+loopback for use behind a reverse proxy. No deployment is performed here.
 
 The original assignment and rubric follow below.
 
@@ -55,7 +90,7 @@ Your job is to **leverage AI tools to plan, build, and ship new features** on to
 
 ### Prerequisites
 
-- Node.js 20.19+ or 22.12+ (Node 24 used for verification)
+- Node.js 24 or higher
 - npm or yarn
 - An AI coding agent (see [AI Coding Agents](#ai-coding-agents-free-for-students))
 

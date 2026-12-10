@@ -10,14 +10,14 @@ export default function WellnessTrackers() {
   const today = localDate()
   const water = data.waterEntries.filter(entry => entry.date === today).reduce((sum, entry) => sum + entry.amount, 0)
 
-  function submit(event, kind) {
+  async function submit(event, kind) {
     event.preventDefault()
     const form = event.currentTarget
     const values = Object.fromEntries(new FormData(form))
     for (const key of ['hours', 'quality', 'amount', 'minutes']) if (key in values) values[key] = Number(values[key])
     setError('')
     try {
-      data.saveEntry(kind, { ...values, id: editing?.kind === kind ? editing.id : crypto.randomUUID() })
+      await data.saveEntry(kind, { ...values, id: editing?.kind === kind ? editing.id : crypto.randomUUID() })
       setEditing(null)
       form.reset()
       setMessage(`${kind[0].toUpperCase() + kind.slice(1)} entry saved.`)
@@ -30,10 +30,10 @@ export default function WellnessTrackers() {
       <p className="text-2xl font-semibold">{water.toLocaleString()} / {data.waterGoal.toLocaleString()} mL</p>
       <progress aria-label="Daily water goal progress" value={Math.min(water, data.waterGoal)} max={data.waterGoal} className="w-full" />
       <p>{water >= data.waterGoal ? 'Goal reached for today.' : `${data.waterGoal - water} mL left toward your goal.`}</p>
-      <form className="flex flex-wrap gap-3 items-end" onSubmit={event => {
+      <form className="flex flex-wrap gap-3 items-end" onSubmit={async event => {
         event.preventDefault()
         setError('')
-        try { data.setWaterGoal(Number(new FormData(event.currentTarget).get('goal'))); setMessage('Water goal saved.') }
+        try { await data.setWaterGoal(Number(new FormData(event.currentTarget).get('goal'))); setMessage('Water goal saved.') }
         catch (err) { setError(err.message) }
       }}>
         <label>Daily goal (mL)<input key={data.waterGoal} name="goal" type="number" min="250" max="10000" step="1" defaultValue={data.waterGoal} required /></label>
@@ -70,10 +70,10 @@ export default function WellnessTrackers() {
             {entries.map(item => <li key={item.id} className="rounded-lg bg-slate-50 p-3 space-y-2">
               <p className="font-medium">{item.date}</p>
               <p className="break-words">{kind === 'sleep' ? `${item.hours} hours · Quality ${item.quality}/5` : kind === 'water' ? `${item.amount} mL` : `${item.activity} · ${item.minutes} minutes`}</p>
-              <div className="flex gap-2"><button aria-label={`Edit ${kind} ${item.date}`} onClick={() => { setEditing({ ...item, kind }); setError('') }}>Edit</button>
-                <button className="danger" aria-label={`Delete ${kind} ${item.date}`} onClick={() => {
+              <div className="flex gap-2"><button aria-label={`Edit ${kind} ${item.date}`} onClick={async () => { setEditing({ ...item, kind }); setError('') }}>Edit</button>
+                <button className="danger" aria-label={`Delete ${kind} ${item.date}`} onClick={async () => {
                   if (!window.confirm(`Delete this ${kind} entry?`)) return
-                  try { data.deleteEntry(kind, item.id); if (editing?.id === item.id) setEditing(null); setMessage(`${kind} entry deleted.`) }
+                  try { await data.deleteEntry(kind, item.id); if (editing?.id === item.id) setEditing(null); setMessage(`${kind} entry deleted.`) }
                   catch (err) { setError(err.message) }
                 }}>Delete</button></div>
             </li>)}

@@ -1,5 +1,9 @@
 import { test, expect } from '@playwright/test'
 
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem('wellnessGuest', '1'))
+})
+
 async function navigate(page, name) {
   await page.getByRole('navigation').getByRole('button', { name, exact: true }).click()
 }

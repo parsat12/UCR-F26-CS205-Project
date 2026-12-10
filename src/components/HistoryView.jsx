@@ -52,9 +52,9 @@ function HistoryView() {
                         </span>
                       </div>
                       <button
-                        onClick={() => {
+                        onClick={async () => {
                           if (window.confirm('Delete this mood entry?')) {
-                            try { deleteMoodEntry(entry.id) }
+                            try { await deleteMoodEntry(entry.id) }
                             catch (err) { setError(err.message) }
                           }
                         }}

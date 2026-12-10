@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useHealthData } from '../context/HealthDataContext'
 
 export default function FileManager() {
-  const { exportData, importData, clearData, setupFileHandle, loadFromFile, fileHandle, fileStatus } = useHealthData()
+  const { user, exportData, importData, clearData, setupFileHandle, loadFromFile, fileHandle, fileStatus } = useHealthData()
   const [text, setText] = useState('')
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
@@ -18,12 +18,20 @@ export default function FileManager() {
 
   function replace() {
     if (!window.confirm('Replace all tracker data and your water goal with this backup? Export first to keep your current data.')) return
-    run(() => { importData(text); setText('') }, 'Backup imported successfully.')
+    run(async () => { await importData(text); setText('') }, 'Backup imported successfully.')
   }
 
   return <section className="panel space-y-5">
     <h2>Data Management</h2>
-    <p>All trackers and your water goal are saved in this browser. Export a backup before clearing browser data or switching devices.</p>
+    <p>{user ? 'All trackers and your water goal are saved to your account on this server.' : 'All trackers and your water goal are saved in this browser.'} Export a backup to keep another copy.</p>
+    {user && <button onClick={() => {
+      if (!window.confirm('Replace this account’s data with the guest logs from this browser? Export an account backup first.')) return
+      run(async () => {
+        const guest = localStorage.getItem('healthTrackingData')
+        if (!guest) throw new Error('No guest data found in this browser.')
+        await importData(guest)
+      }, 'Guest data copied to your account. The original guest copy is unchanged.')
+    }}>Copy guest data into account</button>}
     <button className="primary" onClick={() => {
       const url = URL.createObjectURL(new Blob([exportData()], { type: 'application/json' }))
       const link = document.createElement('a')
@@ -49,9 +57,9 @@ export default function FileManager() {
     </div>
     {'showSaveFilePicker' in window && <div className="space-y-3">
       <h3>Optional file auto-save</h3>
-      <p>Select a file for this session. Reconnect after refreshing. Browser storage remains the primary copy.</p>
+      <p>Select a file for this session. Reconnect after refreshing or changing accounts. Your {user ? 'account' : 'browser storage'} remains the primary copy.</p>
       <p role="status">{fileHandle ? `File: ${fileHandle.name} — ${fileStatus}` : 'No auto-save file connected.'}</p>
-      {fileStatus === 'error' && <p role="alert">File backup failed. Your browser copy is saved; export a backup or reconnect the file.</p>}
+      {fileStatus === 'error' && <p role="alert">File backup failed. Your {user ? 'account' : 'browser'} copy is saved; export a backup or reconnect the file.</p>}
       <button onClick={() => run(setupFileHandle, 'File auto-save connected.')}>Set Up File Now</button>
       <button onClick={() => {
         if (window.confirm('Replace all current data from a file? Export a backup first.')) run(loadFromFile, 'File imported.')
