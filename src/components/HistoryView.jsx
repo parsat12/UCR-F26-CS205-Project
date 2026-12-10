@@ -42,7 +42,7 @@ function HistoryView() {
                       key={entry.id}
                       className="flex justify-between items-center p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
                     >
-                      <div className="flex-1">
+                      <div className="flex-1 min-w-0">
                         <span className="font-medium text-gray-800">
                           Mood: {entry.mood}
                         </span>

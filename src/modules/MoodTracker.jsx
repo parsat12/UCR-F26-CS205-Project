@@ -17,10 +17,6 @@ function MoodTracker() {
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
 
-  const handleSelectMood = (mood) => {
-    setSelectedMood(mood)
-  }
-
   const handleSubmit = () => {
     if (!selectedMood) return
 
@@ -49,7 +45,7 @@ function MoodTracker() {
     : null
 
   return (
-    <div className="bg-white rounded-lg shadow-lg p-6">
+    <div className="bg-white rounded-lg shadow-lg p-6 min-w-0">
       <h2 className="text-2xl font-semibold text-gray-800 mb-4">
         Mood Tracker
       </h2>
@@ -62,7 +58,7 @@ function MoodTracker() {
           <button
             key={mood}
             aria-pressed={selectedMood === mood}
-            onClick={() => handleSelectMood(mood)}
+            onClick={() => setSelectedMood(mood)}
             className={`flex-1 py-3 rounded-lg font-semibold border transition-colors ${
               selectedMood === mood
                 ? 'bg-indigo-600 text-white border-indigo-600'
@@ -103,7 +99,7 @@ function MoodTracker() {
         <div className="mb-6 p-4 bg-indigo-50 rounded-lg">
           <p className="text-sm text-gray-600 mb-1">Last recorded mood:</p>
           <p className="text-lg font-semibold text-indigo-700">
-            {latestEntry.mood} – {MOOD_LABELS[latestEntry.mood] || 'Mood'}
+            {latestEntry.mood} – {MOOD_LABELS[latestEntry.mood]}
           </p>
           <p className="text-xs text-gray-500 mt-1">
             {latestEntry.date} at {latestEntry.time}
@@ -124,9 +120,9 @@ function MoodTracker() {
                 key={entry.id}
                 className="flex justify-between items-center p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
               >
-                <div>
+                <div className="min-w-0">
                   <span className="font-medium text-gray-800">
-                    {entry.mood} – {MOOD_LABELS[entry.mood] || 'Mood'}
+                    {entry.mood} – {MOOD_LABELS[entry.mood]}
                   </span>
                   <span className="text-gray-500 text-sm ml-2">
                     • {entry.date} at {entry.time}

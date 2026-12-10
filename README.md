@@ -1,5 +1,24 @@
 # CS205 Final Project (Fall 2026): AI-Assisted Feature Development
 
+## Completed implementation
+
+This submission adds sleep logging, water intake with a daily goal, exercise logging,
+mood journal notes, date-range statistics, and mood logging streaks. New tracker
+entries can be edited and deleted. All data is persisted locally and included in
+validated JSON backups; original mood-only backups still import.
+
+- [AI usage summary](AI_USAGE.md)
+- [Presentation script, rubric evidence, and submission checklist](DEMO.md)
+- Checks: `npm test`, `npm run test:e2e`, `npm run build`, and `npm audit`.
+- Browser tests use installed Microsoft Edge; see DEMO.md for Chromium setup.
+- No bonus deployment or native mobile apps are included.
+
+The build tool was updated to address dependency security advisories. Its Node
+requirement follows the [official Vite guide](https://vite.dev/guide/); form inputs
+follow the [React input documentation](https://react.dev/reference/react-dom/components/input).
+
+The original assignment and rubric follow below.
+
 ## Overview
 
 For this final project, you will use **AI coding agents** to extend a simple Mood Tracking web application into a more full-featured health and wellness platform. The base app lets users log their mood on a 1-5 scale, view daily/weekly graphs, and import/export data as JSON.
@@ -36,7 +55,7 @@ Your job is to **leverage AI tools to plan, build, and ship new features** on to
 
 ### Prerequisites
 
-- Node.js (v18 or higher)
+- Node.js 20.19+ or 22.12+ (Node 24 used for verification)
 - npm or yarn
 - An AI coding agent (see [AI Coding Agents](#ai-coding-agents-free-for-students))
 
