@@ -1,83 +1,40 @@
 import { useState } from 'react'
-import { HealthDataProvider } from './context/HealthDataContext'
+import { HealthDataProvider, useHealthData } from './context/HealthDataContext'
 import MoodTracker from './modules/MoodTracker'
+import WellnessTrackers from './modules/WellnessTrackers'
+import Statistics from './components/Statistics'
 import DailyGraph from './components/DailyGraph'
 import WeeklyGraph from './components/WeeklyGraph'
 import HistoryView from './components/HistoryView'
 import FileManager from './components/FileManager'
 
-function App() {
-  const [activeTab, setActiveTab] = useState('dashboard')
-
-  return (
-    <HealthDataProvider>
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
-        <div className="container mx-auto px-4 py-8 max-w-7xl">
-          <header className="mb-8">
-            <h1 className="text-4xl font-bold text-gray-800 mb-2">
-              Mood Tracking App
-            </h1>
-            <p className="text-gray-600">
-              Track how you feel over time with a simple 1–5 mood scale
-            </p>
-          </header>
-
-          <div className="mb-6 border-b border-gray-200">
-            <nav className="flex space-x-8">
-              <button
-                onClick={() => setActiveTab('dashboard')}
-                className={`py-4 px-1 border-b-2 font-medium text-sm ${
-                  activeTab === 'dashboard'
-                    ? 'border-indigo-500 text-indigo-600'
-                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                }`}
-              >
-                Dashboard
-              </button>
-              <button
-                onClick={() => setActiveTab('history')}
-                className={`py-4 px-1 border-b-2 font-medium text-sm ${
-                  activeTab === 'history'
-                    ? 'border-indigo-500 text-indigo-600'
-                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                }`}
-              >
-                History
-              </button>
-              <button
-                onClick={() => setActiveTab('data')}
-                className={`py-4 px-1 border-b-2 font-medium text-sm ${
-                  activeTab === 'data'
-                    ? 'border-indigo-500 text-indigo-600'
-                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
-                }`}
-              >
-                Data Management
-              </button>
-            </nav>
-          </div>
-
-          {activeTab === 'dashboard' && (
-            <div className="space-y-6">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <MoodTracker />
-                <DailyGraph />
-                <WeeklyGraph />
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'history' && (
-            <HistoryView />
-          )}
-
-          {activeTab === 'data' && (
-            <FileManager />
-          )}
-        </div>
-      </div>
-    </HealthDataProvider>
-  )
+function Workspace() {
+  const [activeTab, setActiveTab] = useState('Dashboard')
+  const { storageError } = useHealthData()
+  return <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+    <a href="#main" className="sr-only focus:not-sr-only">Skip to main content</a>
+    <div className="container mx-auto px-4 py-8 max-w-7xl">
+      <header className="mb-8">
+        <p className="uppercase tracking-widest text-indigo-700 text-sm font-semibold mb-2">Daily wellbeing</p>
+        <h1 className="text-4xl font-bold text-gray-800 mb-2">Mood & Wellness</h1>
+        <p className="text-gray-600">A simple place for your mood, rest, hydration and movement.</p>
+      </header>
+      {storageError && <p role="alert" className="error mb-4">{storageError}</p>}
+      <nav aria-label="Main navigation" className="flex flex-wrap gap-2 mb-6">
+        {['Dashboard', 'Wellness', 'Statistics', 'History', 'Data Management'].map(tab => <button key={tab} aria-current={activeTab === tab ? 'page' : undefined} className={activeTab === tab ? 'primary' : ''} onClick={() => setActiveTab(tab)}>{tab}</button>)}
+      </nav>
+      <main id="main">
+        {activeTab === 'Dashboard' && <div className="grid grid-cols-1 lg:grid-cols-2 gap-6"><MoodTracker /><DailyGraph /><WeeklyGraph /></div>}
+        {activeTab === 'Wellness' && <WellnessTrackers />}
+        {activeTab === 'Statistics' && <Statistics />}
+        {activeTab === 'History' && <HistoryView />}
+        {activeTab === 'Data Management' && <FileManager />}
+      </main>
+      <footer className="mt-8 text-sm text-gray-600">Stored locally in this browser. Back up your data from Data Management.</footer>
+    </div>
+  </div>
 }
 
-export default App
+export default function App() {
+  return <HealthDataProvider><Workspace /></HealthDataProvider>
+}

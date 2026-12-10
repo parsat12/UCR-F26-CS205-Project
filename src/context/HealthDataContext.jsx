@@ -1,178 +1,75 @@
-import { createContext, useContext, useState, useEffect, useRef } from 'react'
-import { loadData, saveData, saveFileHandleInfo, getFileHandleInfo } from '../utils/storage'
+import { createContext, useContext, useState, useRef } from 'react'
+import { loadData, saveData } from '../utils/storage'
+import { emptyData, validateData } from '../utils/data'
 import { createFile, openFile, writeFile, readFile } from '../utils/fileOperations'
 
 const HealthDataContext = createContext()
 
 export function HealthDataProvider({ children }) {
-  const [moodEntries, setMoodEntries] = useState([])
-  const [isLoaded, setIsLoaded] = useState(false)
+  const [initial] = useState(() => {
+    try { return { data: loadData(), error: '' } }
+    catch { return { data: { ...emptyData }, error: 'Stored data could not be read. It has not been overwritten. Recover your stored data before saving new entries.' } }
+  })
+  const [data, setData] = useState(initial.data)
+  const current = useRef(initial.data)
+  const [storageError, setStorageError] = useState(initial.error)
   const [fileHandle, setFileHandle] = useState(null)
-  const [fileStatus, setFileStatus] = useState('none') // 'none', 'saving', 'saved', 'error'
-  const fileHandleRef = useRef(null)
+  const [fileStatus, setFileStatus] = useState('none')
+  const queue = useRef(Promise.resolve())
 
-  // Load data on startup
-  useEffect(() => {
-    async function initialize() {
-      // Load from localStorage first
-      const loaded = loadData()
-      setMoodEntries(loaded.moodEntries)
-      setIsLoaded(true)
-      
-      // Try to set up file auto-save
-      const handleInfo = getFileHandleInfo()
-      if (handleInfo && 'showOpenFilePicker' in window) {
-        const handle = await openFile()
-        if (handle) {
-          fileHandleRef.current = handle
-          setFileHandle(handle)
-          
-          // Load data from file if it's newer
-          const fileData = await readFile(handle)
-          if (fileData?.moodEntries) {
-            const fileDate = fileData.lastSaved ? new Date(fileData.lastSaved) : null
-            const storageDate = loaded.moodEntries.length > 0 
-              ? new Date(Math.max(...loaded.moodEntries.map(e => e.id))) 
-              : null
-            
-            if (!storageDate || (fileDate && fileDate > storageDate)) {
-              setMoodEntries(fileData.moodEntries)
-              saveData(fileData.moodEntries)
-            }
-          }
-        }
-      } else {
-        // Auto-setup file on first use
-        const handle = await createFile()
-        if (handle) {
-          fileHandleRef.current = handle
-          setFileHandle(handle)
-          saveFileHandleInfo(handle)
-          await writeFile(handle, {
-            moodEntries: loaded.moodEntries,
-            lastSaved: new Date().toISOString()
-          })
-        }
-      }
+  function commit(next) {
+    saveData(next)
+    current.current = next
+    setData(next)
+    setStorageError('')
+    if (fileHandle) {
+      setFileStatus('saving')
+      queue.current = queue.current.then(async () => {
+        const saved = await writeFile(fileHandle, next)
+        setFileStatus(saved ? 'saved' : 'error')
+      })
     }
-    
-    initialize()
-  }, [])
+  }
 
-  // Auto-save to localStorage and file when data changes
-  useEffect(() => {
-    if (isLoaded) {
-      saveData(moodEntries)
-      saveToFile()
-    }
-  }, [moodEntries, isLoaded])
+  function saveEntry(kind, entry) {
+    const key = `${kind}Entries`
+    commit(validateData({ ...current.current, [key]: [...current.current[key].filter(item => item.id !== entry.id), entry] }))
+  }
 
-  async function saveToFile() {
-    const handle = fileHandleRef.current
-    if (!handle) return
-
-    setFileStatus('saving')
-    const success = await writeFile(handle, {
-      moodEntries,
-      lastSaved: new Date().toISOString()
-    })
-    
-    if (success) {
-      setFileStatus('saved')
-      setTimeout(() => setFileStatus('none'), 2000)
-    } else {
-      setFileStatus('error')
-      setTimeout(() => setFileStatus('none'), 3000)
-    }
+  function deleteEntry(kind, id) {
+    const key = `${kind}Entries`
+    commit({ ...current.current, [key]: current.current[key].filter(entry => entry.id !== id) })
   }
 
   async function setupFileHandle() {
     const handle = await createFile()
-    if (handle) {
-      fileHandleRef.current = handle
-      setFileHandle(handle)
-      saveFileHandleInfo(handle)
-      await saveToFile()
-      return true
-    }
-    return false
+    if (!handle) return false
+    await queue.current
+    const saved = await writeFile(handle, current.current)
+    setFileStatus(saved ? 'saved' : 'error')
+    if (saved) setFileHandle(handle)
+    return saved
   }
 
   async function loadFromFile() {
     const handle = await openFile()
-    if (handle) {
-      fileHandleRef.current = handle
-      setFileHandle(handle)
-      saveFileHandleInfo(handle)
-      
-      const data = await readFile(handle)
-      if (data?.moodEntries) {
-        setMoodEntries(data.moodEntries)
-        saveData(data.moodEntries)
-        return true
-      }
-    }
-    return false
+    if (!handle) return false
+    commit(validateData(await readFile(handle)))
+    return true
   }
 
-  const addMoodEntry = (entry) => {
-    setMoodEntries([...moodEntries, entry])
-  }
-
-  const deleteMoodEntry = (id) => {
-    setMoodEntries(moodEntries.filter(entry => entry.id !== id))
-  }
-
-  const setAllData = (moodEntries) => {
-    setMoodEntries(moodEntries)
-  }
-
-  const exportData = () => {
-    const data = {
-      moodEntries,
-      exportedAt: new Date().toISOString(),
-    }
-    return JSON.stringify(data, null, 2)
-  }
-
-  const importData = (jsonString) => {
-    try {
-      const data = JSON.parse(jsonString)
-      if (data.moodEntries && Array.isArray(data.moodEntries)) {
-        setAllData(data.moodEntries)
-        return true
-      }
-      return false
-    } catch (error) {
-      console.error('Error importing data:', error)
-      return false
-    }
-  }
-
-  return (
-    <HealthDataContext.Provider
-      value={{
-        moodEntries,
-        addMoodEntry,
-        deleteMoodEntry,
-        exportData,
-        importData,
-        setAllData,
-        setupFileHandle,
-        loadFromFile,
-        fileHandle,
-        fileStatus,
-      }}
-    >
-      {children}
-    </HealthDataContext.Provider>
-  )
+  return <HealthDataContext.Provider value={{
+    ...data, storageError, fileHandle, fileStatus, setupFileHandle, loadFromFile,
+    saveEntry, deleteEntry,
+    addMoodEntry: entry => saveEntry('mood', entry),
+    deleteMoodEntry: id => deleteEntry('mood', id),
+    setWaterGoal: waterGoal => commit(validateData({ ...current.current, waterGoal })),
+    exportData: () => JSON.stringify(current.current, null, 2),
+    importData: text => commit(validateData(JSON.parse(text))),
+    clearData: () => commit({ ...emptyData }),
+  }}>{children}</HealthDataContext.Provider>
 }
 
 export function useHealthData() {
-  const context = useContext(HealthDataContext)
-  if (!context) {
-    throw new Error('useHealthData must be used within HealthDataProvider')
-  }
-  return context
+  return useContext(HealthDataContext)
 }

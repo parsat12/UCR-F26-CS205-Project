@@ -18,12 +18,12 @@ function WeeklyGraph() {
       const dayMoods = moodEntries.filter(entry => entry.date === dateStr)
       const avgMood =
         dayMoods.length === 0
-          ? 0
+          ? null
           : dayMoods.reduce((sum, entry) => sum + entry.mood, 0) / dayMoods.length
 
       days.push({
         day: dayName,
-        averageMood: Number(avgMood.toFixed(2)),
+        averageMood: avgMood === null ? null : Number(avgMood.toFixed(2)),
       })
     }
 
@@ -31,10 +31,10 @@ function WeeklyGraph() {
   }, [moodEntries])
 
   return (
-    <div className="bg-white rounded-lg shadow-lg p-6">
+    <div className="bg-white rounded-lg shadow-lg p-6 min-w-0">
       <h3 className="text-xl font-semibold text-gray-800 mb-4">Last 7 Days – Average Mood</h3>
       <ResponsiveContainer width="100%" height={300}>
-        <BarChart data={weeklyData}>
+        <BarChart data={weeklyData} accessibilityLayer>
           <CartesianGrid strokeDasharray="3 3" />
           <XAxis dataKey="day" />
           <YAxis domain={[0, 5]} ticks={[0, 1, 2, 3, 4, 5]} />
@@ -42,6 +42,7 @@ function WeeklyGraph() {
           <Bar dataKey="averageMood" fill="#6366f1" name="Average Mood (1–5)" />
         </BarChart>
       </ResponsiveContainer>
+      <p className="text-sm text-gray-600">Missing days have no bar. Exact daily averages are available in Statistics.</p>
     </div>
   )
 }

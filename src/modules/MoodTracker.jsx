@@ -13,6 +13,9 @@ const MOOD_LABELS = {
 function MoodTracker() {
   const { moodEntries, addMoodEntry, deleteMoodEntry } = useHealthData()
   const [selectedMood, setSelectedMood] = useState(null)
+  const [note, setNote] = useState('')
+  const [message, setMessage] = useState('')
+  const [error, setError] = useState('')
 
   const handleSelectMood = (mood) => {
     setSelectedMood(mood)
@@ -24,19 +27,25 @@ function MoodTracker() {
     const now = new Date()
 
     const newEntry = {
-      id: Date.now(),
+      id: crypto.randomUUID(),
+      note,
       mood: selectedMood,
       timestamp: now.toISOString(),
       date: getTodayFormatted(),
       time: now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
     }
 
-    addMoodEntry(newEntry)
-    setSelectedMood(null)
+    try {
+      addMoodEntry(newEntry)
+      setSelectedMood(null)
+      setNote('')
+      setError('')
+      setMessage('Mood and journal note saved.')
+    } catch (err) { setError(err.message) }
   }
 
   const latestEntry = moodEntries.length > 0
-    ? [...moodEntries].sort((a, b) => b.id - a.id)[0]
+    ? [...moodEntries].sort((a, b) => b.timestamp.localeCompare(a.timestamp))[0]
     : null
 
   return (
@@ -52,6 +61,7 @@ function MoodTracker() {
         {[1, 2, 3, 4, 5].map((mood) => (
           <button
             key={mood}
+            aria-pressed={selectedMood === mood}
             onClick={() => handleSelectMood(mood)}
             className={`flex-1 py-3 rounded-lg font-semibold border transition-colors ${
               selectedMood === mood
@@ -71,6 +81,12 @@ function MoodTracker() {
         ))}
       </div>
 
+      <label className="mb-4">Journal note (optional)
+        <textarea value={note} onChange={event => setNote(event.target.value)} maxLength={2000} rows={3} />
+        <span className="text-sm">{note.length}/2000 characters</span>
+      </label>
+      {error && <p role="alert" className="error">{error}</p>}
+      <p role="status">{message}</p>
       <button
         onClick={handleSubmit}
         disabled={!selectedMood}
@@ -102,7 +118,7 @@ function MoodTracker() {
           </p>
         ) : (
           [...moodEntries]
-            .sort((a, b) => b.id - a.id)
+            .sort((a, b) => b.timestamp.localeCompare(a.timestamp))
             .map((entry) => (
               <div
                 key={entry.id}
@@ -115,11 +131,13 @@ function MoodTracker() {
                   <span className="text-gray-500 text-sm ml-2">
                     • {entry.date} at {entry.time}
                   </span>
+                  {entry.note && <p className="whitespace-pre-wrap break-words text-sm mt-2">{entry.note}</p>}
                 </div>
                 <button
                   onClick={() => {
                     if (window.confirm('Delete this mood entry?')) {
-                      deleteMoodEntry(entry.id)
+                      try { deleteMoodEntry(entry.id); setMessage('Mood deleted.') }
+                      catch (err) { setError(err.message) }
                     }
                   }}
                   className="text-red-500 hover:text-red-700 font-medium text-sm px-2 py-1 rounded hover:bg-red-50 transition-colors"

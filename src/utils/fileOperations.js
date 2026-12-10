@@ -59,6 +59,7 @@ export async function readFile(fileHandle) {
   
   try {
     const file = await fileHandle.getFile()
+    if (file.size > 5 * 1024 * 1024) throw new Error('Backup exceeds 5 MB.')
     const content = await file.text()
     return JSON.parse(content)
   } catch (error) {

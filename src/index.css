@@ -10,3 +10,21 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
+@layer components {
+  .panel { @apply bg-white rounded-lg shadow-lg p-6; }
+  .panel h2 { @apply text-2xl font-semibold text-gray-800; }
+  .panel h3 { @apply text-lg font-semibold text-gray-700; }
+  label { @apply block text-sm font-medium text-gray-700; }
+  input, select, textarea { @apply block w-full border border-gray-400 rounded-lg px-3 py-2 mt-1 bg-white text-gray-900; }
+  button { @apply rounded-lg border border-gray-300 bg-white text-gray-800 px-4 py-2 font-medium; }
+  button:hover { @apply bg-gray-100; }
+  button.primary { @apply bg-indigo-600 border-indigo-600 text-white hover:bg-indigo-700; }
+  button.danger { @apply text-red-700; }
+  button:disabled { @apply opacity-50 cursor-not-allowed; }
+  .error { @apply rounded-lg border border-red-300 bg-red-50 p-3 text-red-800; }
+  th, td { @apply py-3 px-2 border-b border-gray-200; }
+}
+:focus-visible { outline: 3px solid #4338ca; outline-offset: 3px; }
+progress { accent-color: #4f46e5; }
+textarea { overflow-wrap: anywhere; }

@@ -1,11 +1,12 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useHealthData } from '../context/HealthDataContext'
 
 function HistoryView() {
   const { moodEntries, deleteMoodEntry } = useHealthData()
+  const [error, setError] = useState('')
 
   const sortedEntries = useMemo(() => {
-    return [...moodEntries].sort((a, b) => b.id - a.id)
+    return [...moodEntries].sort((a, b) => b.timestamp.localeCompare(a.timestamp))
   }, [moodEntries])
 
   const groupedByDate = useMemo(() => {
@@ -22,6 +23,7 @@ function HistoryView() {
   return (
     <div className="bg-white rounded-lg shadow-lg p-6">
       <h2 className="text-2xl font-semibold text-gray-800 mb-6">Mood History</h2>
+      {error && <p role="alert" className="error">{error}</p>}
       
       {Object.keys(groupedByDate).length === 0 ? (
         <p className="text-gray-500 text-center py-8">
@@ -44,6 +46,7 @@ function HistoryView() {
                         <span className="font-medium text-gray-800">
                           Mood: {entry.mood}
                         </span>
+                        {entry.note && <p className="whitespace-pre-wrap break-words mt-2">{entry.note}</p>}
                         <span className="text-gray-500 text-sm ml-2">
                           • {entry.time}
                         </span>
@@ -51,7 +54,8 @@ function HistoryView() {
                       <button
                         onClick={() => {
                           if (window.confirm('Delete this mood entry?')) {
-                            deleteMoodEntry(entry.id)
+                            try { deleteMoodEntry(entry.id) }
+                            catch (err) { setError(err.message) }
                           }
                         }}
                         className="text-red-500 hover:text-red-700 font-medium text-sm ml-4 px-2 py-1 rounded hover:bg-red-50 transition-colors"
