@@ -180,3 +180,29 @@ test('optional file backup starts only on request and writes updated data', asyn
   await expect(page.getByRole('alert')).toContainText('File backup failed')
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('healthTrackingData')).moodEntries.length)).toBe(2)
 })
+
+test('better analytics charts, heatmap and correlation follow the selected range', async ({ page }, testInfo) => {
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.goto('/')
+  await importBackup(page, {
+    moodEntries: [1, 2, 3].map(value => ({ id: value, mood: value, timestamp: `2024-02-0${value}T20:00:00Z` })),
+    sleepEntries: [1, 2, 3].map(value => ({ id: `s${value}`, date: `2024-02-0${value}`, hours: value + 5, quality: 3 })),
+  })
+  await navigate(page, 'Statistics')
+  await page.getByLabel('Start date').fill('2024-02-01')
+  await page.getByLabel('End date').fill('2024-02-29')
+  await expect(page.getByText('Pearson correlation: 1.00', { exact: false })).toBeVisible()
+  await expect(page.getByLabel('2024-02-01: Average mood 1.00 from 1 entries', { exact: true })).toBeVisible()
+  await expect(page.getByLabel('2024-02-29: No entries', { exact: true })).toBeVisible()
+  await page.getByLabel('Chart grouping').selectOption('monthly')
+  await page.getByText('View matched days', { exact: true }).click()
+  await expect(page.getByRole('columnheader', { name: 'Sleep hours' })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  await page.screenshot({ path: testInfo.outputPath('analytics.png'), fullPage: true })
+  await page.getByLabel('End date').fill('2024-02-02')
+  await expect(page.getByText('Correlation needs at least 3', { exact: false })).toBeVisible()
+  await page.getByRole('button', { name: 'This year', exact: true }).click()
+  await expect(page.getByText('No mood data to chart in this range.')).toBeVisible()
+  expect(errors).toEqual([])
+})

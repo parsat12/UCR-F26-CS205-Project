@@ -291,3 +291,11 @@ A major part of this project is learning to use AI coding agents effectively. Th
 ## License
 
 This project is for educational purposes as part of UCR CS205 (Fall 2026).
+
+### Expanded analytics
+
+Statistics now includes This month / This year shortcuts, daily or monthly trend charts,
+a keyboard-focusable mood calendar heatmap, and sleep-versus-mood scatter plots with
+Pearson correlation. Charts use the selected date range; the calendar shows one month
+within that range. Missing observations are not treated as zero. Correlation uses
+matched wake-up dates and requires at least three pairs with nonconstant values.

@@ -56,3 +56,24 @@ test('streak uses unique local calendar days across month/year boundaries', () =
   assert.equal(moodStreak([], new Date()), 0)
   assert.equal(localDate(new Date('2025-01-01T23:59:00')), '2025-01-01')
 })
+
+import { moodTrend, sleepCorrelation } from '../src/utils/analytics.js'
+
+test('trend fills gaps and monthly averages weight entries rather than days', () => {
+  const daily = [{ date: '2024-02-01', count: 3, average: 2 }, { date: '2024-02-03', count: 1, average: 4 }]
+  assert.deepEqual(moodTrend(daily, '2024-02-01', '2024-02-03', false).map(day => day.average), [2, null, 4])
+  assert.deepEqual(moodTrend(daily, '2024-02-01', '2024-03-31', true), [{ date: '2024-02', average: 2.5 }, { date: '2024-03', average: null }])
+  assert.equal(moodTrend([], '2024-02-28', '2024-03-01', false).length, 3)
+  assert.equal(moodTrend([], '2023-12-01', '2024-02-01', true).length, 3)
+})
+
+test('sleep correlation matches dates and handles sparse or constant observations', () => {
+  const daily = [1, 2, 3].map((value) => ({ date: `2024-01-0${value}`, average: value }))
+  const sleeps = [1, 2, 3].map(value => ({ date: `2024-01-0${value}`, hours: value + 5 }))
+  assert.equal(sleepCorrelation(daily, sleeps).coefficient, 1)
+  assert.equal(sleepCorrelation(daily, sleeps.map(item => ({ ...item, hours: 12 - item.hours }))).coefficient, -1)
+  assert.equal(sleepCorrelation(daily, sleeps.slice(0, 2)).coefficient, null)
+  assert.equal(sleepCorrelation(daily, sleeps.map(item => ({ ...item, hours: 8 }))).coefficient, null)
+  assert.equal(sleepCorrelation(daily.map(item => ({ ...item, average: 3 })), sleeps).coefficient, null)
+  assert.equal(sleepCorrelation(daily, [...sleeps, { date: '2024-01-04', hours: 9 }]).pairs.length, 3)
+})

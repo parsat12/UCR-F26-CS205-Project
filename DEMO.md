@@ -73,3 +73,13 @@ These are evidence mappings, not a guarantee of a score. The README does not def
 - `npm run build`: passed. Vite reports a non-blocking bundle-size warning for the existing chart library (about 544 kB minified / 154 kB gzip for the application JavaScript).
 - `npm audit`: zero reported vulnerabilities.
 - `git diff --check`: passed. Desktop and mobile wellness screenshots were visually inspected.
+
+## Analytics demo extension
+
+In Statistics, select This month or This year, then switch Chart grouping to Monthly
+averages. Point out gaps where nothing was recorded. Use Calendar month to inspect
+daily mood colors and exact values. Sleep and mood relationship matches wake-up dates
+to daily mood averages; open View matched days to inspect its inputs. At least three
+matched days with variation in both values are needed for Pearson correlation.
+Explain that correlation describes association, not causation. The existing streak,
+water goal, summary cards and daily table remain available.

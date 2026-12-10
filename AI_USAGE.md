@@ -26,3 +26,11 @@ The requested scope was the non-bonus rubric: sleep logging, water tracking and 
 - GitHub CLI authentication was unavailable. The student explicitly chose to handle pushing the repository and adding FYYFU.
 
 The student should review the changes, rehearse the demo, and explain the design and AI-assisted process in their own words.
+
+## Follow-up: better analytics
+
+At the student's request, Codex added daily/monthly trend charts with month/year
+shortcuts, a mood calendar, and sleep/mood correlation using the existing Recharts
+dependency. Calculation tests cover weighted monthly averages, missing dates, leap
+days, year boundaries, matched dates, sparse samples, and constant-value samples.
+Browser checks cover the new views and existing statistics on desktop and mobile.
