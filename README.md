@@ -69,7 +69,7 @@ In the project environment variables, set `SUPABASE_URL`, `SUPABASE_SECRET_KEY`,
 URL, save `APP_ORIGIN`, and redeploy. Vercel sets `NODE_ENV=production`, which
 enables the Secure session cookie. Do not prefix the Supabase secret with `VITE_`.
 
-`api/[...path].js` serves `/api` on the same host as the built pages. Sign-in from
+`api/index.js` serves `/api` on the same host as the built pages. Sign-in from
 a different preview URL stays rejected until `APP_ORIGIN` is that exact origin.
 
 The original assignment and rubric follow below.
