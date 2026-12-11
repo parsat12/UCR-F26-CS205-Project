@@ -1,4 +1,4 @@
-import { createApi } from '../server/api.js'
+import { createApi } from './api.js'
 
 const api = createApi({
   secure: process.env.NODE_ENV === 'production',

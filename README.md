@@ -59,9 +59,9 @@ not encrypted.
 ### Vercel
 
 Push this folder to GitHub, then in Vercel choose **Add New → Project** and import
-that repository. The framework, build, and output are set in `vercel.json`. Set the
-Node.js version to 24. If the repository root is the parent `cs205` folder, set the
-project root to `UCR-F26-CS205-Project`.
+that repository. Vercel detects Vite from this folder. Set the Node.js version to
+24. If the repository root is the parent `cs205` folder, set the project root to
+`UCR-F26-CS205-Project`.
 
 In the project environment variables, set `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and
 `APP_ORIGIN`. `APP_ORIGIN` is the exact site origin, such as
@@ -69,7 +69,7 @@ In the project environment variables, set `SUPABASE_URL`, `SUPABASE_SECRET_KEY`,
 URL, save `APP_ORIGIN`, and redeploy. Vercel sets `NODE_ENV=production`, which
 enables the Secure session cookie. Do not prefix the Supabase secret with `VITE_`.
 
-`api/index.js` serves `/api` on the same host as the built pages. Sign-in from
+The files in `api/` serve `/api` on the same host as the built pages. Sign-in from
 a different preview URL stays rejected until `APP_ORIGIN` is that exact origin.
 
 The original assignment and rubric follow below.
