@@ -1,47 +1,13 @@
 # AI usage summary
 
-## Tool and contribution
+Codex/Cursor added sleep, water, and exercise logging next to the original mood log. Sleep stores hours, a 1–5 quality rating, and the wake-up date, with one entry for each date; a duplicate is rejected and that night is changed by editing it. Water is logged as separate drinks in milliliters against a daily goal, and the page shows today's total, a progress bar, and the amount still left. Exercise stores an activity name and a duration in minutes. Entries in all three can be edited or deleted.
 
-OpenAI Codex was used to read the assignment, select a bounded set of suggested features, implement them, review diffs, and write and run validation and browser tests. No other AI coding tool was used in this session.
+Codex/Cursor added an optional journal note on each mood entry, up to 2,000 characters. The note is saved with that mood and shown as plain text in the tracker and in History.
 
-The requested scope was the non-bonus rubric: sleep logging, water tracking and goals, exercise logging, mood journal notes, and statistics with date ranges and a logging streak. The starter mood logger, daily/weekly charts, history, JSON transfer, and browser persistence were retained. No hosting or native mobile app was added.
+Codex/Cursor added a statistics view for a chosen date range, with shortcuts for this month and this year. The summary shows average mood, average sleep, water logged, and exercise minutes, and days with no entries stay out of the averages. A mood streak counts consecutive local calendar days ending today or yesterday, and several moods on one day count as one day. The same range feeds a daily or monthly mood trend, a calendar heatmap, and a sleep-versus-mood plot that pairs each night with the average mood on its wake-up date. Monthly averages weight each mood entry equally.
 
-## Development and review process
+Codex/Cursor added email and password accounts on the local server, with guest mode still keeping logs in the browser. Passwords are stored as salted scrypt hashes, and a signed-in session lasts seven days in an HttpOnly cookie. Guest logs stay in the browser until the user confirms copying them into the signed-in account from Data Management. Account data is stored in the local SQLite database.
 
-1. Read the README and its AI Agent Shortcomings section before editing. The initial repository was clean and committed.
-2. Kept the existing React Context and component structure. Initially added three entry arrays and one water-goal setting. Later added the explicitly requested local authentication backend, without service credentials or a new frontend framework.
-3. Validated user-entered and imported data. Legacy mood backups are normalized from timestamps; imports are checked completely before saving. Failed browser writes leave the current in-memory data unchanged and show an error.
-4. Reviewed the starter file-save flow. Removed unsolicited startup file dialogs, kept optional user-initiated file backups, and serialized writes to avoid out-of-order saves.
-5. Tested actual user workflows on desktop and mobile-sized Chromium, plus malformed imports, duplicate sleep dates, date ranges, unsafe-looking journal text, storage failures, and long notes.
-6. Used Git checkpoint commits and inspected diffs. Ran npm audit, upgraded affected dependencies, and verified the production build.
+Codex/Cursor added JSON export and import for every tracker, and the import still accepts the original mood-only backup. A file that does not match the expected shape is rejected, and the logs already on the page stay as they are.
 
-## Limitations and issues encountered
-
-- The rubric gives qualitative criteria rather than a minimum feature count. AI cannot guarantee a grade or deliver the student's in-person presentation.
-- Dependency installation initially failed because npm did not trust the local certificate chain. Using Node's system certificate store resolved it without disabling TLS verification.
-- The starter dependency audit reported 12 vulnerabilities. Package updates and compatible audit fixes reduced that to zero at verification time.
-- Review caught invalid calendar-date rollover in imported timestamps and potential horizontal overflow from long journal notes; both received fixes and regression checks.
-- Playwright completed its initial browser assertions but its server cleanup stalled under the sandbox. The final run uses normal process permissions.
-- Guest data remains local to a browser profile. Signed-in data is stored in the local SQLite backend. There is no cloud service, encryption at rest, email verification, password recovery, OAuth or MFA. Stale account saves from other tabs are rejected rather than overwriting newer data. Optional file auto-save needs a compatible browser and reconnecting after refresh or account changes.
-- GitHub CLI authentication was unavailable. The student explicitly chose to handle pushing the repository and adding FYYFU.
-
-The student should review the changes, rehearse the demo, and explain the design and AI-assisted process in their own words.
-
-## Follow-up: better analytics
-
-At the student's request, Codex added daily/monthly trend charts with month/year
-shortcuts, a mood calendar, and sleep/mood correlation using the existing Recharts
-dependency. Calculation tests cover weighted monthly averages, missing dates, leap
-days, year boundaries, matched dates, sparse samples, and constant-value samples.
-Browser checks cover the new views and existing statistics on desktop and mobile.
-
-## Follow-up: user authentication
-
-At the student's request, Codex added signup, login, logout, server-verified sessions,
-and account-isolated tracker storage using built-in Node HTTP, crypto and SQLite.
-Guest mode preserves existing logs, and copying them into an account requires an
-explicit confirmation. No third-party auth credentials or packages were needed.
-Server tests cover account isolation, cookie flags, wrong passwords, cross-origin
-requests, stale writes, rate limits, persisted accounts and session expiration.
-The browser suite tests the authentication flow and existing app on desktop/mobile.
-Test accounts use a separate in-memory database; the user's active app is untouched.
+Codex/Cursor added a Light/Dark switch on the top bar and the sign-in screen. The knob shows which appearance is on, and the switch works from the keyboard. The choice is saved in this browser and then overrides the system color scheme; logging out leaves that choice in place. Until a choice is saved, the page follows the operating system.

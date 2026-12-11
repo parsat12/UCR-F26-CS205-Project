@@ -1,10 +1,13 @@
 import { useMemo } from 'react'
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 import { useHealthData } from '../context/HealthDataContext'
+import { useTheme } from '../context/ThemeContext'
 import { getTodayFormatted } from '../utils/helpers'
+import { chartPalette } from '../utils/theme'
 
 export default function DailyGraph() {
   const { moodEntries } = useHealthData()
+  const palette = chartPalette(useTheme().theme)
   const todayStr = getTodayFormatted()
   const dailyData = useMemo(() => moodEntries
     .filter(entry => entry.date === todayStr)
@@ -17,7 +20,7 @@ export default function DailyGraph() {
     {!dailyData.length && <p>No moods logged for today yet.</p>}
     <ResponsiveContainer width="100%" height={300}>
       <LineChart data={dailyData} accessibilityLayer>
-        <CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="time" /><YAxis domain={[1, 5]} ticks={[1, 2, 3, 4, 5]} /><Tooltip />
+        <CartesianGrid stroke={palette.grid} strokeDasharray="3 3" /><XAxis dataKey="time" tick={{ fill: palette.text }} stroke={palette.grid} /><YAxis domain={[1, 5]} ticks={[1, 2, 3, 4, 5]} tick={{ fill: palette.text }} stroke={palette.grid} /><Tooltip contentStyle={palette.tooltip} />
         <Line type="monotone" dataKey="mood" stroke="#6366f1" strokeWidth={2} name="Mood (1–5)" />
       </LineChart>
     </ResponsiveContainer>

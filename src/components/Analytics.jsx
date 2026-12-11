@@ -1,10 +1,13 @@
 import { useState } from 'react'
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ScatterChart, Scatter } from 'recharts'
 import { moodTrend, sleepCorrelation } from '../utils/analytics'
+import { useTheme } from '../context/ThemeContext'
+import { chartPalette } from '../utils/theme'
 
 const colors = ['bg-rose-200', 'bg-orange-200', 'bg-yellow-200', 'bg-emerald-200', 'bg-emerald-400']
 
 export default function Analytics({ daily, sleeps, start, end }) {
+  const palette = chartPalette(useTheme().theme)
   const [grouping, setGrouping] = useState('daily')
   const [month, setMonth] = useState(end.slice(0, 7))
   const monthly = grouping === 'monthly' || (Date.parse(end) - Date.parse(start)) / 86400000 > 366
@@ -22,7 +25,7 @@ export default function Analytics({ daily, sleeps, start, end }) {
       <p>Monthly averages weight each mood entry equally. Ranges longer than 366 days automatically use months. Gaps mean no entries.</p>
       <ResponsiveContainer width="100%" height={280}>
         <LineChart data={trend} accessibilityLayer margin={{ right: 20, bottom: 20 }}>
-          <CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="date" minTickGap={35} /><YAxis domain={[1, 5]} ticks={[1, 2, 3, 4, 5]} /><Tooltip formatter={value => [Number(value).toFixed(2), 'Average mood']} />
+          <CartesianGrid stroke={palette.grid} strokeDasharray="3 3" /><XAxis dataKey="date" minTickGap={35} tick={{ fill: palette.text }} stroke={palette.grid} /><YAxis domain={[1, 5]} ticks={[1, 2, 3, 4, 5]} tick={{ fill: palette.text }} stroke={palette.grid} /><Tooltip contentStyle={palette.tooltip} formatter={value => [Number(value).toFixed(2), 'Average mood']} />
           <Line dataKey="average" name="Average mood" stroke="#4338ca" strokeWidth={2} connectNulls={false} />
         </LineChart>
       </ResponsiveContainer>
@@ -54,7 +57,7 @@ export default function Analytics({ daily, sleeps, start, end }) {
       <p>The coefficient ranges from −1 to +1; values near zero indicate little linear association. This describes your recorded data, not causation or a medical conclusion.</p>
       {pairs.length > 0 && <>
         <ResponsiveContainer width="100%" height={280}>
-          <ScatterChart accessibilityLayer margin={{ bottom: 25, right: 20 }}><CartesianGrid strokeDasharray="3 3" /><XAxis type="number" dataKey="hours" name="Hours slept" unit=" h" domain={[0, 'auto']} /><YAxis type="number" dataKey="mood" name="Average mood" domain={[1, 5]} ticks={[1, 2, 3, 4, 5]} /><Tooltip cursor={{ strokeDasharray: '3 3' }} /><Scatter name="Matched days" data={pairs} fill="#4338ca" /></ScatterChart>
+          <ScatterChart accessibilityLayer margin={{ bottom: 25, right: 20 }}><CartesianGrid stroke={palette.grid} strokeDasharray="3 3" /><XAxis type="number" dataKey="hours" name="Hours slept" unit=" h" domain={[0, 'auto']} tick={{ fill: palette.text }} stroke={palette.grid} /><YAxis type="number" dataKey="mood" name="Average mood" domain={[1, 5]} ticks={[1, 2, 3, 4, 5]} tick={{ fill: palette.text }} stroke={palette.grid} /><Tooltip contentStyle={palette.tooltip} cursor={{ strokeDasharray: '3 3' }} /><Scatter name="Matched days" data={pairs} fill="#4338ca" /></ScatterChart>
         </ResponsiveContainer>
         <details><summary className="cursor-pointer">View matched days</summary><div className="overflow-x-auto"><table className="w-full text-left"><thead><tr><th scope="col">Wake-up date</th><th scope="col">Sleep hours</th><th scope="col">Average mood</th></tr></thead><tbody>{pairs.map(pair => <tr key={pair.date}><th scope="row">{pair.date}</th><td>{pair.hours}</td><td>{pair.mood.toFixed(2)}</td></tr>)}</tbody></table></div></details>
       </>}

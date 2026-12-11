@@ -6,7 +6,8 @@ This submission adds sleep logging, water intake with a daily goal, exercise log
 mood journal notes, date-range statistics, and mood logging streaks. New tracker
 entries can be edited and deleted. Email/password accounts save data to a local
 SQLite backend; guest mode retains browser storage. Both support validated JSON
-backups, including the original mood-only format.
+backups, including the original mood-only format. A light and dark appearance can
+be switched from the top bar or the sign-in screen.
 
 - [AI usage summary](AI_USAGE.md)
 - [Presentation script, rubric evidence, and submission checklist](DEMO.md)
@@ -334,3 +335,11 @@ a keyboard-focusable mood calendar heatmap, and sleep-versus-mood scatter plots 
 Pearson correlation. Charts use the selected date range; the calendar shows one month
 within that range. Missing observations are not treated as zero. Correlation uses
 matched wake-up dates and requires at least three pairs with nonconstant values.
+
+### Appearance
+
+The **Dark mode** control is a keyboard switch labeled Light and Dark, with
+`aria-checked`. The choice is saved in this browser as `wellnessTheme`. It is
+not part of a JSON backup or the account database, and logging out does not clear it.
+With no saved choice, the page follows the operating system color scheme. Charts,
+the mood calendar, and form controls remain readable in both appearances.

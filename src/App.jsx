@@ -8,11 +8,12 @@ import WeeklyGraph from './components/WeeklyGraph'
 import HistoryView from './components/HistoryView'
 import FileManager from './components/FileManager'
 import AuthGate from './components/AuthGate'
+import { ThemeProvider } from './context/ThemeContext'
 
 function Workspace() {
   const [activeTab, setActiveTab] = useState('Dashboard')
   const { storageError, user } = useHealthData()
-  return <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+  return <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-slate-950 dark:to-indigo-950">
     <a href="#main" className="sr-only focus:not-sr-only">Skip to main content</a>
     <div className="container mx-auto px-4 py-8 max-w-7xl">
       <header className="mb-8">
@@ -37,5 +38,5 @@ function Workspace() {
 }
 
 export default function App() {
-  return <AuthGate>{user => <HealthDataProvider key={user?.id || 'guest'} user={user}><Workspace /></HealthDataProvider>}</AuthGate>
+  return <ThemeProvider><AuthGate>{user => <HealthDataProvider key={user?.id || 'guest'} user={user}><Workspace /></HealthDataProvider>}</AuthGate></ThemeProvider>
 }

@@ -51,7 +51,7 @@ Show the app at a narrow browser width. State that this is a local web applicati
 | Category | Evidence to demonstrate |
 | --- | --- |
 | Feature Depth — 30% | End-to-end create/edit/delete on new trackers; validation; duplicate sleep handling; water goal progress; persistence; safe import and complete backup restoration. |
-| Feature Breadth — 25% | Sleep, water, exercise, journal notes, date-range statistics, and logging streaks; responsive and keyboard-accessible controls. |
+| Feature Breadth — 25% | Sleep, water, exercise, journal notes, date-range statistics, logging streaks, and a light/dark appearance; responsive and keyboard-accessible controls. |
 | Presentation & Demo — 20% | Rehearse the script above, perform the live demo, explain design choices and AI corrections. This portion requires the student. |
 | Code Quality & Security — 15% | Small React modules, boundary validation, text rendering, environment-file ignore rules, dependency audit, unit and browser tests. |
 | AI Tool Usage — 10% | AI_USAGE.md documents the actual tool, contributions, limitations and review process. |
@@ -94,6 +94,14 @@ separate storage, and Data Management can explicitly copy guest logs into an acc
 Passwords are salted hashes and sessions are server-verified cookies; user IDs from
 the browser do not grant access to another account. Account signup does not verify
 email ownership, and password recovery is not included in this local project.
+
+## Theme demo extension
+
+From the guest or signed-in bar, focus the **Dark mode** switch and press Enter. Show
+Dashboard, Wellness, and a Statistics chart. Reload and show that the choice remains,
+then switch back. Explain that the preference stays in this browser and is omitted
+from JSON backups and the account database. With no saved choice, the app follows
+the system color scheme. The same control is on the sign-in screen.
 
 Authentication verification: 10 Node tests passed, including the existing data and
 analytics tests. The full 16-case desktop/mobile browser suite passed. Tests use an

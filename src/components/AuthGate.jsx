@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { request } from '../utils/api'
+import { ThemeToggle } from '../context/ThemeContext'
 
 export default function AuthGate({ children }) {
   const [user, setUser] = useState(undefined)
@@ -31,14 +32,18 @@ export default function AuthGate({ children }) {
   if (user || guest) return <>
     <div className="bg-white border-b px-4 py-3 flex flex-wrap gap-3 items-center justify-between">
       <span className="min-w-0 break-all">{user ? `Signed in as ${user.email}` : 'Guest mode — saved only in this browser'}</span>
-      <button disabled={busy} onClick={user ? logout : () => { setGuest(false); sessionStorage.removeItem('wellnessGuest'); setError('') }}>{user ? 'Log out' : 'Sign in / Create account'}</button>
+      <div className="flex flex-wrap gap-2">
+        <ThemeToggle />
+        <button disabled={busy} onClick={user ? logout : () => { setGuest(false); sessionStorage.removeItem('wellnessGuest'); setError('') }}>{user ? 'Log out' : 'Sign in / Create account'}</button>
+      </div>
       {error && <p role="alert" className="error w-full">{error}</p>}
     </div>
     {children(user)}
   </>
 
-  return <main className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-4 flex items-center justify-center">
+  return <main className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-slate-950 dark:to-indigo-950 p-4 flex items-center justify-center">
     <section className="panel w-full max-w-md space-y-5">
+      <div className="flex justify-end"><ThemeToggle /></div>
       <h1 className="text-3xl font-bold">Mood & Wellness</h1>
       <h2>{signup ? 'Create your account' : 'Welcome back'}</h2>
       <p>Sign in to save your trackers to your personal account on this server.</p>
