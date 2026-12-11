@@ -4,22 +4,29 @@
 
 This submission adds sleep logging, water intake with a daily goal, exercise logging,
 mood journal notes, date-range statistics, and mood logging streaks. New tracker
-entries can be edited and deleted. Email/password accounts save data to a local
-SQLite backend; guest mode retains browser storage. Both support validated JSON
-backups, including the original mood-only format. A light and dark appearance can
+entries can be edited and deleted. Email/password accounts and tracker data are
+saved in a free Supabase Postgres database; guest mode retains browser storage. Both
+support validated JSON backups, including the original mood-only format. A light and dark appearance can
 be switched from the top bar or the sign-in screen.
 
 - [AI usage summary](AI_USAGE.md)
 - [Presentation script, rubric evidence, and submission checklist](DEMO.md)
 - Checks: `npm test`, `npm run test:e2e`, `npm run build`, and `npm audit`.
 - Browser tests use installed Microsoft Edge; see DEMO.md for Chromium setup.
-- No bonus deployment or native mobile apps are included.
+- A Vercel function is included for hosting. No native mobile apps are included. The public URL exists after the Vercel project below is created.
 
 The build tool was updated to address dependency security advisories. Node 24+
-is required for the backend's built-in SQLite API; form inputs
-follow the [React input documentation](https://react.dev/reference/react-dom/components/input).
+is required. Automated tests use Node's built-in SQLite API; the running app uses
+Supabase. Form inputs follow the [React input documentation](https://react.dev/reference/react-dom/components/input).
 
-### Account setup and local operation
+### Account setup
+
+Create a free project at [supabase.com](https://supabase.com). In the SQL editor, run
+`server/supabase.sql` once. That creates the account, session, tracker, and sign-in
+attempt tables, and blocks access through the public API key. Copy `.env.example` to
+`.env` and set `SUPABASE_URL` to the project URL. Set `SUPABASE_SECRET_KEY` to the
+service role secret from Project Settings → API Keys. Use that secret on the server
+only. `.env` is ignored by Git.
 
 Run `npm ci`, then `npm run dev` and open http://localhost:5173. This single command
 runs the frontend and account API. Select **Create a new account**, enter an email
@@ -31,27 +38,39 @@ account, sign in and use **Data Management → Copy guest data into account**. T
 requires confirmation, replaces the account's current data, and leaves the guest
 copy intact. Account data is never automatically taken from a shared browser.
 
-Accounts and tracker data are stored in `server/data/wellness.sqlite` (ignored by
-Git). Keep that directory to retain accounts across server restarts. Back up the
-directory with the server stopped; use JSON export for individual tracker backups.
+Accounts and tracker data live in the Supabase project, so they remain after this
+app is restarted. Use JSON export for an individual tracker backup.
 `npm run build` followed by `npm start` serves the built app and API together at
 http://localhost:3000. `npm run preview` previews static files only and does not
 provide authentication.
 
 Passwords use salted scrypt hashes; sessions use random tokens stored as hashes in
-SQLite and an HttpOnly, SameSite cookie. API writes check origins and a custom
-request header, use prepared SQL statements, validate data, and reject stale account
-versions. Login/signup attempts are limited to 30 per 15 minutes per client address.
-Implementation references: [Node crypto](https://nodejs.org/api/crypto.html),
-[Node SQLite](https://nodejs.org/api/sqlite.html), and
+Supabase and an HttpOnly, SameSite cookie. API writes check origins and a custom
+request header, validate data, and reject stale account versions. Login/signup
+attempts are limited to 30 per 15 minutes per client address. Implementation
+references: [Node crypto](https://nodejs.org/api/crypto.html),
+[Supabase](https://supabase.com/docs), and
 [OWASP session guidance](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html).
 
-This is a local project backend, not a hosted service. Email verification, password
-recovery, OAuth and MFA are not included. Choose a password you can retain; there
-is no email reset flow. The database and exported tracker files are not encrypted.
-For a separately arranged HTTPS deployment, set `NODE_ENV=production` to enable
-Secure cookies and set `APP_ORIGIN` to the exact HTTPS origin; the server binds to
-loopback for use behind a reverse proxy. No deployment is performed here.
+Email verification, password recovery, OAuth and MFA are not included. Choose a
+password you can retain; there is no email reset flow. Exported tracker files are
+not encrypted.
+
+### Vercel
+
+Push this folder to GitHub, then in Vercel choose **Add New → Project** and import
+that repository. The framework, build, and output are set in `vercel.json`. Set the
+Node.js version to 24. If the repository root is the parent `cs205` folder, set the
+project root to `UCR-F26-CS205-Project`.
+
+In the project environment variables, set `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and
+`APP_ORIGIN`. `APP_ORIGIN` is the exact site origin, such as
+`https://your-app.vercel.app`, with no trailing slash. Deploy once to learn that
+URL, save `APP_ORIGIN`, and redeploy. Vercel sets `NODE_ENV=production`, which
+enables the Secure session cookie. Do not prefix the Supabase secret with `VITE_`.
+
+`api/[...path].js` serves `/api` on the same host as the built pages. Sign-in from
+a different preview URL stays rejected until `APP_ORIGIN` is that exact origin.
 
 The original assignment and rubric follow below.
 

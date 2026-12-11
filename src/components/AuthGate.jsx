@@ -46,7 +46,7 @@ export default function AuthGate({ children }) {
       <div className="flex justify-end"><ThemeToggle /></div>
       <h1 className="text-3xl font-bold">Mood & Wellness</h1>
       <h2>{signup ? 'Create your account' : 'Welcome back'}</h2>
-      <p>Sign in to save your trackers to your personal account on this server.</p>
+      <p>Sign in to save your trackers to your account.</p>
       <form className="space-y-4" onSubmit={async event => {
         event.preventDefault()
         const values = Object.fromEntries(new FormData(event.currentTarget))

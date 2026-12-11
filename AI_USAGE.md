@@ -6,7 +6,7 @@ Codex/Cursor added an optional journal note on each mood entry, up to 2,000 char
 
 Codex/Cursor added a statistics view for a chosen date range, with shortcuts for this month and this year. The summary shows average mood, average sleep, water logged, and exercise minutes, and days with no entries stay out of the averages. A mood streak counts consecutive local calendar days ending today or yesterday, and several moods on one day count as one day. The same range feeds a daily or monthly mood trend, a calendar heatmap, and a sleep-versus-mood plot that pairs each night with the average mood on its wake-up date. Monthly averages weight each mood entry equally.
 
-Codex/Cursor added email and password accounts on the local server, with guest mode still keeping logs in the browser. Passwords are stored as salted scrypt hashes, and a signed-in session lasts seven days in an HttpOnly cookie. Guest logs stay in the browser until the user confirms copying them into the signed-in account from Data Management. Account data is stored in the local SQLite database.
+Codex/Cursor added email and password accounts, with guest mode still keeping logs in the browser. Passwords are stored as salted scrypt hashes, and a signed-in session lasts seven days in an HttpOnly cookie. Guest logs stay in the browser until the user confirms copying them into the signed-in account from Data Management. Accounts and tracker data are stored in a free Supabase Postgres database.
 
 Codex/Cursor added JSON export and import for every tracker, and the import still accepts the original mood-only backup. A file that does not match the expected shape is rejected, and the logs already on the page stay as they are.
 

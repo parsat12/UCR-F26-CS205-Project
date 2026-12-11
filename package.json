@@ -8,9 +8,10 @@
     "preview": "vite preview",
     "test": "node --test tests/data.test.js tests/auth.test.js tests/theme.test.js",
     "test:e2e": "playwright test",
-    "start": "node server/index.js"
+    "start": "node --env-file=.env server/index.js"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "recharts": "^2.10.3"

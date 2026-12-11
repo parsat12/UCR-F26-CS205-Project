@@ -1,10 +1,13 @@
 import { createServer } from 'node:http'
-import { mkdirSync, existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { resolve, extname, sep } from 'node:path'
 import { createApi } from './api.js'
 
-mkdirSync('server/data', { recursive: true })
-const api = createApi({ secure: process.env.NODE_ENV === 'production', ...(process.env.AUTH_DB ? { database: process.env.AUTH_DB } : {}), ...(process.env.APP_ORIGIN ? { origins: [process.env.APP_ORIGIN] } : {}) })
+const api = createApi({
+  secure: process.env.NODE_ENV === 'production',
+  ...(process.env.AUTH_DB ? { database: process.env.AUTH_DB } : { supabase: { url: process.env.SUPABASE_URL, key: process.env.SUPABASE_SECRET_KEY } }),
+  ...(process.env.APP_ORIGIN ? { origins: [process.env.APP_ORIGIN] } : {}),
+})
 const root = resolve('dist')
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png' }
 createServer((req, res) => api.handle(req, res, () => {

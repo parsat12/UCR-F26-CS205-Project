@@ -23,7 +23,7 @@ export default function FileManager() {
 
   return <section className="panel space-y-5">
     <h2>Data Management</h2>
-    <p>{user ? 'All trackers and your water goal are saved to your account on this server.' : 'All trackers and your water goal are saved in this browser.'} Export a backup to keep another copy.</p>
+    <p>{user ? 'All trackers and your water goal are saved to your account.' : 'All trackers and your water goal are saved in this browser.'} Export a backup to keep another copy.</p>
     {user && <button onClick={() => {
       if (!window.confirm('Replace this account’s data with the guest logs from this browser? Export an account backup first.')) return
       run(async () => {

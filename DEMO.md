@@ -14,7 +14,7 @@ npm run dev
 
 The browser tests use locally installed Microsoft Edge in headless mode, with desktop and mobile-sized viewports. They are not native mobile apps. If Edge is unavailable, install Playwright Chromium with `npx playwright install chromium` and remove the two `channel: 'msedge'` settings in `playwright.config.js`.
 
-Open http://localhost:5173. Create a demo account with a password of at least 12 characters, or select Continue as guest for browser-only data. Use a separate demo account so your personal logs are not replaced. The example-data.json file is the original mood-only backup and demonstrates backward compatibility. For current charts and goals, enter today's data live.
+Copy `.env.example` to `.env` and fill in the free Supabase project before `npm run dev`. Open http://localhost:5173. Create a demo account with a password of at least 12 characters, or select Continue as guest for browser-only data. Use a separate demo account so your personal logs are not replaced. The example-data.json file is the original mood-only backup and demonstrates backward compatibility. For current charts and goals, enter today's data live.
 
 ## Five-minute presentation script
 
@@ -64,7 +64,7 @@ These are evidence mappings, not a guarantee of a score. The README does not def
 - Push the commits to your GitHub repository.
 - In repository Settings → Collaborators, add FYYFU and confirm access/invitation status.
 - Check the course syllabus for the deadline and attend the in-person presentation.
-- No bonus hosting, Android, or iOS work is included.
+- Hosting uses the Vercel steps in the README. Android and iOS apps are not included.
 
 ## Verification record — December 10, 2026
 

@@ -32,7 +32,7 @@ function Workspace() {
         {activeTab === 'History' && <HistoryView />}
         {activeTab === 'Data Management' && <FileManager />}
       </main>
-      <footer className="mt-8 text-sm text-gray-600">{user ? 'Saved to your account on this server.' : 'Stored locally in this browser.'} Back up your data from Data Management.</footer>
+      <footer className="mt-8 text-sm text-gray-600">{user ? 'Saved to your account.' : 'Stored locally in this browser.'} Back up your data from Data Management.</footer>
     </div>
   </div>
 }
