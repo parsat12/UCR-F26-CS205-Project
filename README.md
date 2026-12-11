@@ -1,78 +1,6 @@
 # CS205 Final Project (Fall 2026): AI-Assisted Feature Development
 
-## Completed implementation
-
-This submission adds sleep logging, water intake with a daily goal, exercise logging,
-mood journal notes, date-range statistics, and mood logging streaks. New tracker
-entries can be edited and deleted. Email/password accounts and tracker data are
-saved in a free Supabase Postgres database; guest mode retains browser storage. Both
-support validated JSON backups, including the original mood-only format. A light and dark appearance can
-be switched from the top bar or the sign-in screen.
-
-- [AI usage summary](AI_USAGE.md)
-- [Presentation script, rubric evidence, and submission checklist](DEMO.md)
-- Checks: `npm test`, `npm run test:e2e`, `npm run build`, and `npm audit`.
-- Browser tests use installed Microsoft Edge; see DEMO.md for Chromium setup.
-- A Vercel function is included for hosting. No native mobile apps are included. The public URL exists after the Vercel project below is created.
-
-The build tool was updated to address dependency security advisories. Node 24+
-is required. Automated tests use Node's built-in SQLite API; the running app uses
-Supabase. Form inputs follow the [React input documentation](https://react.dev/reference/react-dom/components/input).
-
-### Account setup
-
-Create a free project at [supabase.com](https://supabase.com). In the SQL editor, run
-`server/supabase.sql` once. That creates the account, session, tracker, and sign-in
-attempt tables, and blocks access through the public API key. Copy `.env.example` to
-`.env` and set `SUPABASE_URL` to the project URL. Set `SUPABASE_SECRET_KEY` to the
-service role secret from Project Settings → API Keys. Use that secret on the server
-only. `.env` is ignored by Git.
-
-Run `npm ci`, then `npm run dev` and open http://localhost:5173. This single command
-runs the frontend and account API. Select **Create a new account**, enter an email
-and a 12–128 character password, then sign in. Log out from the top bar. Sessions
-last seven days. Email addresses are normalized to lowercase.
-
-Existing logs are available through **Continue as guest**. To move them into an
-account, sign in and use **Data Management → Copy guest data into account**. This
-requires confirmation, replaces the account's current data, and leaves the guest
-copy intact. Account data is never automatically taken from a shared browser.
-
-Accounts and tracker data live in the Supabase project, so they remain after this
-app is restarted. Use JSON export for an individual tracker backup.
-`npm run build` followed by `npm start` serves the built app and API together at
-http://localhost:3000. `npm run preview` previews static files only and does not
-provide authentication.
-
-Passwords use salted scrypt hashes; sessions use random tokens stored as hashes in
-Supabase and an HttpOnly, SameSite cookie. API writes check origins and a custom
-request header, validate data, and reject stale account versions. Login/signup
-attempts are limited to 30 per 15 minutes per client address. Implementation
-references: [Node crypto](https://nodejs.org/api/crypto.html),
-[Supabase](https://supabase.com/docs), and
-[OWASP session guidance](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html).
-
-Email verification, password recovery, OAuth and MFA are not included. Choose a
-password you can retain; there is no email reset flow. Exported tracker files are
-not encrypted.
-
-### Vercel
-
-Push this folder to GitHub, then in Vercel choose **Add New → Project** and import
-that repository. Vercel detects Vite from this folder. Set the Node.js version to
-24. If the repository root is the parent `cs205` folder, set the project root to
-`UCR-F26-CS205-Project`.
-
-In the project environment variables, set `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, and
-`APP_ORIGIN`. `APP_ORIGIN` is the exact site origin, such as
-`https://your-app.vercel.app`, with no trailing slash. Deploy once to learn that
-URL, save `APP_ORIGIN`, and redeploy. Vercel sets `NODE_ENV=production`, which
-enables the Secure session cookie. Do not prefix the Supabase secret with `VITE_`.
-
-The files in `api/` serve `/api` on the same host as the built pages. Sign-in from
-a different preview URL stays rejected until `APP_ORIGIN` is that exact origin.
-
-The original assignment and rubric follow below.
+The public app is at [https://moodhealthtracker.vercel.app/](https://moodhealthtracker.vercel.app/).
 
 ## Overview
 
@@ -110,7 +38,7 @@ Your job is to **leverage AI tools to plan, build, and ship new features** on to
 
 ### Prerequisites
 
-- Node.js 24 or higher
+- Node.js (v18 or higher)
 - npm or yarn
 - An AI coding agent (see [AI Coding Agents](#ai-coding-agents-free-for-students))
 
@@ -346,19 +274,3 @@ A major part of this project is learning to use AI coding agents effectively. Th
 ## License
 
 This project is for educational purposes as part of UCR CS205 (Fall 2026).
-
-### Expanded analytics
-
-Statistics now includes This month / This year shortcuts, daily or monthly trend charts,
-a keyboard-focusable mood calendar heatmap, and sleep-versus-mood scatter plots with
-Pearson correlation. Charts use the selected date range; the calendar shows one month
-within that range. Missing observations are not treated as zero. Correlation uses
-matched wake-up dates and requires at least three pairs with nonconstant values.
-
-### Appearance
-
-The **Dark mode** control is a keyboard switch labeled Light and Dark, with
-`aria-checked`. The choice is saved in this browser as `wellnessTheme`. It is
-not part of a JSON backup or the account database, and logging out does not clear it.
-With no saved choice, the page follows the operating system color scheme. Charts,
-the mood calendar, and form controls remain readable in both appearances.
